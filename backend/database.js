@@ -1,7 +1,11 @@
 const { MongoClient, ServerApiVersion } = require('mongodb');
 require('dotenv').config();
 
-const uri = process.env.MONGODB_URI || "mongodb+srv://bishwaprakashrout2007_db_user:zxc4NQXUITPDOcVe@cluster0.l7hb4gt.mongodb.net/?appName=Cluster0";
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  throw new Error("MONGODB_URI environment variable is not set. Please configure it in your .env file or Vercel environment variables.");
+}
 
 const client = new MongoClient(uri, {
   serverApi: {

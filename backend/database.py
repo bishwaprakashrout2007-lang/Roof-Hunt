@@ -1,16 +1,22 @@
 from pymongo import MongoClient
 from pymongo.server_api import ServerApi
 import os
-from dotenv import load_dotenv 
+from dotenv import load_dotenv, find_dotenv
 
-load_dotenv()
+load_dotenv(find_dotenv())
 
 # Get MongoDB URI from environment variable
-MONGODB_URI = os.getenv("MONGODB_URI", "mongodb+srv://default:password@cluster0.mongodb.net/?appName=Cluster0")
-DATABASE_NAME = "roof_hunt_db"
+MONGODB_URI = os.getenv("MONGODB_URI")
+if not MONGODB_URI:
+    raise RuntimeError(
+        "Missing MONGODB_URI environment variable. "
+        "Create a backend/.env file or set MONGODB_URI in your environment."
+    )
+
+DATABASE_NAME = os.getenv("MONGODB_DB", "roof_hunt_db")
 
 # Create MongoDB client
-client = MongoClient(MONGODB_URI, server_api=ServerApi('1'))
+client = MongoClient(MONGODB_URI, server_api=ServerApi('1'), connectTimeoutMS=10000)
 
 # Get database
 db = client[DATABASE_NAME]
