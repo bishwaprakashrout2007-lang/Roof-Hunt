@@ -27,7 +27,10 @@ function App() {
       });
       const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
       
-      const response = await fetch(`http://localhost:5000/properties${queryString}`);
+      const API_URL = import.meta.env.MODE === 'development' 
+        ? 'http://localhost:5000' 
+        : (import.meta.env.VITE_API_URL || 'https://roof-hunt-txbt.vercel.app');
+      const response = await fetch(`${API_URL}/properties${queryString}`);
       if (!response.ok) {
         throw new Error('Network response was not ok');
       }
