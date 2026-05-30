@@ -4,9 +4,13 @@ import SearchBar from './components/SearchBar';
 import PropertyCard from './components/PropertyCard';
 import './index.css';
 
+// Backend API URL - uses environment variable if set, otherwise falls back to deployed backend
+const API_URL = import.meta.env.VITE_API_URL || 'https://roof-hunt-txbt.vercel.app';
+
 function App() {
   const [properties, setProperties] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [searchParams, setSearchParams] = useState({
     type: '',
     city: '',
@@ -17,6 +21,7 @@ function App() {
 
   const fetchProperties = async () => {
     setLoading(true);
+    setError(null);
     try {
       // Build query string
       const queryParts = [];
@@ -27,17 +32,20 @@ function App() {
       });
       const queryString = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
       
-      const API_URL = import.meta.env.MODE === 'development' 
-        ? 'http://localhost:5000' 
-        : (import.meta.env.VITE_API_URL || 'https://roof-hunt-txbt.vercel.app');
-      const response = await fetch(`${API_URL}/properties${queryString}`);
+      const response = await fetch(`${API_URL}/properties${queryString}`, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
       if (!response.ok) {
-        throw new Error('Network response was not ok');
+        throw new Error(`Server responded with ${response.status}: ${response.statusText}`);
       }
       const data = await response.json();
       setProperties(data);
-    } catch (error) {
-      console.error("Failed to fetch properties:", error);
+    } catch (err) {
+      console.error("Failed to fetch properties:", err);
+      setError(err.message);
     } finally {
       setLoading(false);
     }
@@ -70,10 +78,18 @@ function App() {
           
           {loading ? (
             <div className="loader">Loading properties...</div>
+          ) : error ? (
+            <div className="no-results">
+              <h2>Connection Error</h2>
+              <p>Could not load properties. Please try again later.</p>
+              <button className="search-btn" onClick={fetchProperties} style={{ margin: '1rem auto' }}>
+                Retry
+              </button>
+            </div>
           ) : properties.length > 0 ? (
             <div className="property-grid">
               {properties.map(property => (
-                <PropertyCard key={property.id} property={property} />
+                <PropertyCard key={property.id || property._id} property={property} />
               ))}
             </div>
           ) : (
