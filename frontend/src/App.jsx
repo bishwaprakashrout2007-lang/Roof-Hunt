@@ -4,8 +4,9 @@ import SearchBar from './components/SearchBar';
 import PropertyCard from './components/PropertyCard';
 import './index.css';
 
-// Backend API URL - uses environment variable if set, otherwise falls back to deployed backend
-const API_URL = import.meta.env.VITE_API_URL || 'https://roof-hunt-txbt.vercel.app';
+const API_URL = import.meta.env.MODE === 'development'
+  ? 'http://localhost:5000'
+  : (import.meta.env.VITE_API_URL || 'https://roof-hunt.onrender.com');
 
 function App() {
   const [properties, setProperties] = useState([]);
